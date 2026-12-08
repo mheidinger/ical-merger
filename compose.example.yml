@@ -3,7 +3,7 @@
 
 services:
   ical-merger-ff:
-    image: registry-lynx.max-heidinger.de/ical-merger:latest
+    image: registry.lynx.ts.heidinger.dev/ical-merger:latest
     restart: unless-stopped
     environment:
       URLS: >-
