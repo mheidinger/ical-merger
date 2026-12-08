@@ -68,9 +68,8 @@ docker run --rm -p 3000:3000 \
 
 ### docker compose
 
-See [`compose.example.yml`](compose.example.yml).
-The example uses the private registry and requires Tailnet access and pull
-permission. Otherwise, use `ghcr.io/mheidinger/ical-merger:latest`.
+Copy [`compose.example.yml`](compose.example.yml) to `compose.yml`, set your
+calendar URLs, and run `docker compose up -d`.
 
 ## Development
 
