@@ -1,4 +1,4 @@
 fastapi==0.168.*
-uvicorn[standard]==0.54.*
+uvicorn[standard]==0.58.*
 icalendar==7.3.*
 httpx==0.29.*
