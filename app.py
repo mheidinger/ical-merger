@@ -12,6 +12,7 @@ import logging
 import os
 import time
 from datetime import date, datetime, timezone
+from secrets import compare_digest
 from typing import Optional
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -56,6 +57,7 @@ def _load_zone(name: str) -> ZoneInfo:
 
 URLS: list[str] = _require_urls()
 CALENDAR_ID: str = _load_calendar_id()
+CALENDAR_ACCESS_TOKEN: bytes = os.environ.get("CALENDAR_ACCESS_TOKEN", "").encode()
 SOURCE_TZ: ZoneInfo = _load_zone(os.environ.get("SOURCE_TZ", "Europe/Berlin"))
 CALENDAR_NAME: str = os.environ.get("CALENDAR_NAME", "Merged Calendar")
 CACHE_TTL: int = int(os.environ.get("CACHE_TTL", "900"))
@@ -198,13 +200,19 @@ app = FastAPI(title="ical-merger", docs_url=None, redoc_url=None, openapi_url=No
 
 
 @app.get(f"/{CALENDAR_ID}.ics")
-async def merged() -> Response:
+async def merged(token: str = "") -> Response:
+    if CALENDAR_ACCESS_TOKEN and not compare_digest(token.encode(), CALENDAR_ACCESS_TOKEN):
+        raise HTTPException(status_code=403, detail="Invalid or missing access token")
     try:
         body = await _get_merged()
     except Exception as exc:  # noqa: BLE001
         log.error("failed to build response: %s", exc)
         raise HTTPException(status_code=503, detail="all sources failed")
-    return Response(content=body, media_type="text/calendar; charset=utf-8")
+    return Response(
+        content=body,
+        media_type="text/calendar; charset=utf-8",
+        headers={"Cache-Control": "no-store"} if CALENDAR_ACCESS_TOKEN else None,
+    )
 
 
 @app.get("/healthz")

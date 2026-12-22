@@ -12,4 +12,4 @@ COPY --from=builder /install /usr/local
 COPY app.py .
 USER app
 EXPOSE 3000
-CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "3000"]
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "3000", "--no-access-log"]

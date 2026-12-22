@@ -29,21 +29,29 @@ every client renders it identically regardless of local rules.
 All configuration is via environment variables. One merged feed per
 container; run multiple containers for multiple feeds.
 
-| Variable        | Required | Default           | Description                                                          |
-| --------------- | -------- | ----------------- | -------------------------------------------------------------------- |
-| `URLS`          | yes      | —                 | Comma-separated list of source `.ics` URLs                           |
-| `CALENDAR_ID`   | no       | `calendar`        | Path segment for the served feed (`/<CALENDAR_ID>.ics`). Allowed characters: letters, digits, `-`, `_` |
-| `CALENDAR_NAME` | no       | `Merged Calendar` | Written to `PRODID` and `X-WR-CALNAME`                               |
-| `SOURCE_TZ`     | no       | `Europe/Berlin`   | IANA zone to interpret floating `DTSTART`/`DTEND` values in          |
-| `PORT`          | no       | `3000`            | HTTP listen port                                                     |
-| `HOST`          | no       | `0.0.0.0`         | Bind address                                                         |
-| `CACHE_TTL`     | no       | `900`             | Seconds to cache the merged output in memory (0 disables caching)    |
-| `HTTP_TIMEOUT`  | no       | `30`              | Per-source fetch timeout in seconds                                  |
+| Variable                | Required | Default           | Description                                                                                            |
+| ----------------------- | -------- | ----------------- | ------------------------------------------------------------------------------------------------------ |
+| `URLS`                  | yes      | —                 | Comma-separated list of source `.ics` URLs                                                             |
+| `CALENDAR_ID`           | no       | `calendar`        | Path segment for the served feed (`/<CALENDAR_ID>.ics`). Allowed characters: letters, digits, `-`, `_` |
+| `CALENDAR_ACCESS_TOKEN` | no       | unset             | Require this access token in the feed URL. Unset or empty leaves the feed open.                        |
+| `CALENDAR_NAME`         | no       | `Merged Calendar` | Written to `PRODID` and `X-WR-CALNAME`                                                                 |
+| `SOURCE_TZ`             | no       | `Europe/Berlin`   | IANA zone to interpret floating `DTSTART`/`DTEND` values in                                            |
+| `PORT`                  | no       | `3000`            | HTTP listen port                                                                                       |
+| `HOST`                  | no       | `0.0.0.0`         | Bind address                                                                                           |
+| `CACHE_TTL`             | no       | `900`             | Seconds to cache the merged output in memory (0 disables caching)                                      |
+| `HTTP_TIMEOUT`          | no       | `30`              | Per-source fetch timeout in seconds                                                                    |
 
 ## Endpoints
 
 - `GET /<CALENDAR_ID>.ics` — merged calendar as `text/calendar; charset=utf-8`
-- `GET /healthz` — liveness probe (`{"ok": true}`)
+- `GET /healthz` — liveness probe (`{"ok": true}`); does not require a token
+
+### Protecting and rotating the feed URL
+
+Generate a URL-safe access token with `openssl rand -hex 32`, then set
+`CALENDAR_ACCESS_TOKEN` to that value. Subscribe using
+`https://your-host/<CALENDAR_ID>.ics?token=<access-token>`. Requests with a
+missing or incorrect token return `403`.
 
 ## Failure behavior
 
@@ -77,7 +85,7 @@ calendar URLs, and run `docker compose up -d`.
 python3 -m venv .venv
 . .venv/bin/activate
 pip install -r requirements.txt
-URLS="https://example.com/a.ics" CALENDAR_ID="ff" uvicorn app:app --reload
+URLS="https://example.com/a.ics" CALENDAR_ID="ff" uvicorn app:app --reload --no-access-log
 ```
 
 ## Disclaimer

@@ -13,6 +13,8 @@ services:
       CALENDAR_ID: ff
       CALENDAR_NAME: Feuerwehr Nußloch Komplett
       SOURCE_TZ: Europe/Berlin
+      # Uncomment to require ?token=... and set CALENDAR_ACCESS_TOKEN in .env.
+      # CALENDAR_ACCESS_TOKEN: "${CALENDAR_ACCESS_TOKEN:?set CALENDAR_ACCESS_TOKEN}"
       # CACHE_TTL: "900"
       # HTTP_TIMEOUT: "30"
     ports:
